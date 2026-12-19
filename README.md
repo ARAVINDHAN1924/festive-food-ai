@@ -1,75 +1,128 @@
-# React + TypeScript + Vite
+# 🎄 Festive Food AI
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Festive Food AI is an AI-powered recipe assistant that helps users discover and create delicious festive recipes using the ingredients they have available.
 
-Currently, two official plugins are available:
+It makes cooking easier and more creative with AI-powered suggestions and voice assistance.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## ✨ Features
 
-## React Compiler
+- **AI Recipe Suggestions:** Generate recipes based on available ingredients.
+- **Voice Assistance:** Interact with the application using voice.
+- **Traditional Recipe Conversion:** Convert traditional recipe ideas into structured recipes.
+- **Add New Recipes:** Create and add your own recipes.
+- **Recipe Details:** View ingredients and preparation instructions.
+- **User Authentication:** Register and log in to your account.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🛠️ Technologies Used
 
-## Expanding the ESLint configuration
+**Frontend**
+- React
+- TypeScript
+- Vite
+- CSS
+- Tailwind CSS
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+**Backend**
+- Python
+- FastAPI
+- SQLite
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+**AI Integration**
+- Groq API
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## 📁 Project Structure
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```text
+festive-food-ai/
+│
+├── backend/
+│   ├── main.py
+│   └── recipes.db
+│
+├── public/
+│   ├── favicon.svg
+│   └── icons.svg
+│
+├── src/
+│   ├── assets/
+│   ├── AIKitchenTools.tsx
+│   ├── App.tsx
+│   ├── App.css
+│   ├── AuthModal.tsx
+│   ├── RecipeDetails.tsx
+│   ├── index.css
+│   └── main.tsx
+│
+├── .gitignore
+├── README.md
+├── package.json
+├── package-lock.json
+└── vite.config.ts
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## 🚀 Installation and Setup
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### 1. Clone the repository
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+git clone https://github.com/ARAVINDHAN1924/festive-food-ai.git
 ```
+
+### 2. Open the project
+
+```bash
+cd festive-food-ai
+```
+
+### 3. Install frontend dependencies
+
+```bash
+npm install
+```
+
+### 4. Start the frontend
+
+```bash
+npm run dev
+```
+
+### 5. Start the backend
+
+Open another terminal:
+
+```bash
+cd backend
+```
+
+Activate your Python virtual environment and install the backend dependencies.
+
+Create a `.env` file and configure your required API credentials.
+
+Start the FastAPI server using:
+
+```bash
+uvicorn main:app --reload --port 8000
+```
+
+## 🔐 Environment Variables
+
+Keep your API keys and credentials in your local `.env` file.
+
+Never upload private API keys or credentials to GitHub.
+
+## 🎯 Project Goal
+
+Our goal is to make festive cooking easier, more enjoyable and accessible by combining artificial intelligence with creative recipe suggestions.
+
+## 👨‍💻 Project
+
+**Project Name:** Festive Food AI
+
+**GitHub Repository:**  
+https://github.com/ARAVINDHAN1924/festive-food-ai
+
+**Developed for:** College Hackathon
+
+---
+
+Made with ❤️ and AI for festive cooking! 🎄
