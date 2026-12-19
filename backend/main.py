@@ -33,12 +33,21 @@ load_dotenv()
 
 app = FastAPI(title="Festive Food AI")
 
+# CORS configuration for local development and deployment
+frontend_origin = os.getenv(
+    "FRONTEND_ORIGIN",
+    "https://aravindhan1924.github.io",
+).rstrip("/")
+
+allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    frontend_origin,
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -60,7 +69,7 @@ SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY")
 if not SUPABASE_URL or not SUPABASE_SECRET_KEY:
     raise RuntimeError(
         "SUPABASE_URL or SUPABASE_SECRET_KEY is missing. "
-        "Check your backend .env file."
+        "Check your backend environment variables."
     )
 
 supabase: Client = create_client(
@@ -366,7 +375,7 @@ def require_client():
     if client is None:
         raise HTTPException(
             status_code=500,
-            detail="Groq API key is missing. Check your backend .env file.",
+            detail="Groq API key is missing. Check your backend environment variables.",
         )
 
 
