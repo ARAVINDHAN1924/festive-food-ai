@@ -674,7 +674,7 @@ Do not make medical or food-safety guarantees.
                 },
             ],
             temperature=0.4,
-            max_completion_tokens=1800,
+            max_completion_tokens=700,
         )
 
         result = response.choices[0].message.content
