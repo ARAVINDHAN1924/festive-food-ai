@@ -19,7 +19,7 @@ import {
   X,
 } from 'lucide-react'
 
-const API_URL = 'http://127.0.0.1:8000'
+const API_URL = 'https://festive-food-ai.onrender.com'
 const TOKEN_KEY = 'festive_token'
 
 type CookingRecipe = {

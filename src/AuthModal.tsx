@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from 'react'
 import { ChefHat, X, LoaderCircle, Mail, Lock, User } from 'lucide-react'
 
-const API_URL = 'http://127.0.0.1:8000'
+const API_URL = 'https://festive-food-ai.onrender.com'
 
 type AuthUser = {
   id: string
