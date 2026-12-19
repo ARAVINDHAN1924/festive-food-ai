@@ -33,10 +33,9 @@ load_dotenv()
 
 app = FastAPI(title="Festive Food AI")
 
-# CORS configuration for local development and deployment
 frontend_origin = os.getenv(
     "FRONTEND_ORIGIN",
-    "https://aravindhan1924.github.io",
+    "https://festive-food-ai.vercel.app",
 ).rstrip("/")
 
 allowed_origins = [
@@ -368,7 +367,7 @@ def get_me(current_user: dict = Depends(get_current_user)):
 
 
 # =====================================================
-# AI HELPERS
+# AI HELPERS - AWS STRANDS AGENTS + GROQ
 # =====================================================
 
 def require_client():
@@ -389,6 +388,7 @@ def run_ai_agent(
 
     try:
         if STRANDS_AVAILABLE:
+            # AWS Strands Agent using Groq as the model provider
             model = OpenAIModel(
                 client_args={
                     "api_key": api_key,
@@ -410,6 +410,7 @@ def run_ai_agent(
             answer = str(response).strip()
 
         else:
+            # Direct Groq fallback if Strands is unavailable
             response = client.chat.completions.create(
                 model=TEXT_MODEL,
                 messages=[
@@ -469,11 +470,18 @@ def home():
 
 @app.get("/health")
 def health():
+    strands_ready = STRANDS_AVAILABLE and client is not None
+
     return {
         "status": "online",
         "ai_connected": client is not None,
         "strands_installed": STRANDS_AVAILABLE,
-        "strands_active": STRANDS_AVAILABLE and client is not None,
+        "strands_active": strands_ready,
+        "strands_used_for": [
+            "recipe_generation",
+            "cooking_assistant",
+        ] if strands_ready else [],
+        "vision_uses_strands": False,
         "text_model": TEXT_MODEL,
         "vision_model": VISION_MODEL,
         "authentication": True,
@@ -563,7 +571,7 @@ IMPORTANT RULES:
 
 
 # =====================================================
-# IMAGE ANALYSIS
+# IMAGE ANALYSIS - IMPROVED GROQ VISION
 # =====================================================
 
 @app.post("/analyze-image")
@@ -623,46 +631,60 @@ def analyze_image(request: ImageRecipeRequest):
             detail="Please upload an image smaller than 8 MB.",
         )
 
+    # Keep the optional note short to reduce request size.
+    extra_note = request.extra_note.strip()[:300]
+
+    image_prompt = f"""
+Analyze the uploaded food or ingredient image.
+
+Return a concise response using these sections:
+
+IDENTIFIED INGREDIENTS:
+- List only ingredients that are visibly identifiable.
+- Mark uncertain identifications as possible.
+
+SUGGESTED RECIPE:
+- Give one beginner-friendly recipe using the visible ingredients.
+- Mention only essential additional ingredients.
+
+PREPARATION TIME:
+Give an estimated time.
+
+COOKING STEPS:
+Give no more than 4 short numbered steps.
+
+CHEF'S TIP:
+Give one useful short tip.
+
+Important:
+- Be honest about uncertain visual identifications.
+- Do not invent ingredients that cannot be seen.
+- If the image is unrelated to food, politely ask for a food image.
+- Do not provide medical or food-safety guarantees.
+- Keep the entire response concise.
+- Do not generate multiple recipes.
+"""
+
+    if extra_note:
+        image_prompt += f"\nUser's additional note: {extra_note}"
+
     try:
         response = client.chat.completions.create(
             model=VISION_MODEL,
             messages=[
                 {
                     "role": "system",
-                    "content": """
-You are the image-based food assistant for Festive Food AI.
-
-Analyze the uploaded image carefully.
-
-If it shows ingredients:
-1. Identify the visible ingredients.
-2. Clearly mention that visual identification may not be perfect.
-3. Suggest one beginner-friendly recipe using the visible ingredients.
-4. Mention any additional ingredients required.
-5. Give preparation time and cooking time.
-6. Give clear numbered cooking steps.
-
-If it shows a prepared dish:
-1. Describe the dish.
-2. Identify likely ingredients, without claiming certainty.
-3. Suggest how someone could prepare a similar dish.
-
-If the image is unrelated to food or ingredients, politely explain
-that the user should upload a food or ingredient photo.
-
-Never claim that an ingredient is definitely present if it is unclear.
-Do not make medical or food-safety guarantees.
-""",
+                    "content": (
+                        "You are the image-based food assistant "
+                        "for Festive Food AI. Be accurate and concise."
+                    ),
                 },
                 {
                     "role": "user",
                     "content": [
                         {
                             "type": "text",
-                            "text": (
-                                "Analyze this image and suggest a recipe. "
-                                + request.extra_note
-                            ),
+                            "text": image_prompt,
                         },
                         {
                             "type": "image_url",
@@ -673,8 +695,11 @@ Do not make medical or food-safety guarantees.
                     ],
                 },
             ],
-            temperature=0.4,
-            max_completion_tokens=700,
+            temperature=0.3,
+
+            # Reduced from the previous output allowance.
+            # This helps avoid oversized output requests.
+            max_tokens=500,
         )
 
         result = response.choices[0].message.content
@@ -682,7 +707,10 @@ Do not make medical or food-safety guarantees.
         if not result:
             raise HTTPException(
                 status_code=502,
-                detail="AI could not analyze this image. Try another photo.",
+                detail=(
+                    "AI could not identify ingredients in this image. "
+                    "Please try another clear food image."
+                ),
             )
 
         return {
@@ -694,11 +722,26 @@ Do not make medical or food-safety guarantees.
         raise
 
     except APIError as error:
-        print("Groq Vision Error:", str(error))
+        print("Groq Vision API Error:", str(error))
+
+        status_code = getattr(error, "status_code", None)
+
+        if status_code == 429:
+            raise HTTPException(
+                status_code=429,
+                detail=(
+                    "The AI image-analysis service has temporarily "
+                    "reached its usage limit. Please wait a little "
+                    "and try again."
+                ),
+            )
 
         raise HTTPException(
             status_code=502,
-            detail="Groq vision service error. Please try another image.",
+            detail=(
+                "The AI image-analysis service is temporarily "
+                "unavailable. Please try again."
+            ),
         )
 
     except Exception as error:
@@ -711,7 +754,7 @@ Do not make medical or food-safety guarantees.
 
 
 # =====================================================
-# COOKING ASSISTANT
+# COOKING ASSISTANT - AWS STRANDS AGENT
 # =====================================================
 
 @app.post("/cooking-assistant")
