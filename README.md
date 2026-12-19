@@ -25,10 +25,39 @@ It makes cooking easier and more creative with AI-powered suggestions and voice 
 **Backend**
 - Python
 - FastAPI
-- SQLite
+
+**Database**
+- Supabase
+- SQLite (local recipe database file)
 
 **AI Integration**
+- AWS Strands Agents
 - Groq API
+
+## ☁️ AWS Integration
+
+Festive Food AI uses **AWS Strands Agents**, an open-source AI agent framework developed by AWS, to orchestrate AI-powered recipe generation and cooking assistance.
+
+### How AWS Strands Agents is Used
+
+- Helps build and orchestrate AI agent workflows.
+- Processes user requests for recipe generation.
+- Supports AI-powered cooking assistance.
+- Connects with Groq through an OpenAI-compatible model interface.
+
+### AI Model Provider
+
+**Groq API** provides the language model used by the AI agent to generate recipe suggestions and responses.
+
+### System Architecture
+
+1. Users interact with the React frontend.
+2. The frontend sends requests to the FastAPI backend.
+3. AWS Strands Agents orchestrates the AI workflow.
+4. Groq API provides AI model responses.
+5. Supabase manages user authentication and saved application data.
+
+**Note:** AWS Strands Agents is used as an AI framework. The application is not currently hosted on AWS.
 
 ## 📁 Project Structure
 
@@ -113,6 +142,13 @@ Never upload private API keys or credentials to GitHub.
 ## 🎯 Project Goal
 
 Our goal is to make festive cooking easier, more enjoyable and accessible by combining artificial intelligence with creative recipe suggestions.
+
+## 📚 References
+
+- AWS Strands Agents: https://strandsagents.com/
+- AWS Documentation: https://docs.aws.amazon.com/
+- Groq: https://groq.com/
+- Supabase: https://supabase.com/
 
 ## 👨‍💻 Project
 
